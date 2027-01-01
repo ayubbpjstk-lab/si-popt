@@ -460,8 +460,8 @@
       <div class="flex flex-wrap items-center gap-1.5">
         <span id="last-updated-badge" class="font-medium text-emerald-900 bg-emerald-100 px-2 py-0.5 rounded-full">Periode: Des 2026</span>
         <span id="gas-sync-badge" class="font-medium text-slate-700 bg-white border border-slate-200 px-2 py-0.5 rounded-full">Sheets: Memuat...</span>
-        <button id="btn-gas-pull" type="button" onclick="gasPullAll(true)" class="px-2 py-0.5 rounded-full bg-white border border-emerald-300 text-emerald-800 font-semibold hover:bg-emerald-50 transition" title="Tarik data terbaru dari Google Sheets">Tarik</button>
-        <button id="btn-gas-push" type="button" onclick="gasPushAll(true)" class="px-2 py-0.5 rounded-full bg-emerald-700 text-white font-semibold hover:bg-emerald-800 transition" title="Kirim data lokal ke Google Sheets">Kirim</button>
+        <button id="btn-gas-pull" type="button" onclick="gasPullAll(true)" class="hidden px-2 py-0.5 rounded-full bg-white border border-emerald-300 text-emerald-800 font-semibold hover:bg-emerald-50 transition" title="Tarik data terbaru dari Google Sheets (khusus Admin)">Tarik</button>
+        <button id="btn-gas-push" type="button" onclick="gasPushAll(true)" class="hidden px-2 py-0.5 rounded-full bg-emerald-700 text-white font-semibold hover:bg-emerald-800 transition" title="Kirim data lokal ke Google Sheets (khusus Admin)">Kirim</button>
       </div>
     </div>
   </div>
@@ -8830,6 +8830,10 @@ function gasDeleteVerif(id) {
 
 async function gasPullAll(manual = false) {
   if (!GAS_SYNC_URL) return;
+  if (manual && !state.isAdmin) {
+    showToast('Tarik data manual hanya untuk Admin.');
+    return;
+  }
   setGasBadge('Sheets: Menarik...', 'busy');
   try {
     const res = await fetch(`${GAS_SYNC_URL}?action=all&_ts=${Date.now()}`, { cache: 'no-store' });
@@ -8878,6 +8882,10 @@ async function gasPullAll(manual = false) {
 
 async function gasPushAll(manual = false) {
   if (!GAS_SYNC_URL) return;
+  if (manual && !state.isAdmin) {
+    showToast('Kirim data manual hanya untuk Admin.');
+    return;
+  }
   setGasBadge('Sheets: Mengirim...', 'busy');
   try {
     const resV = await gasPostJson({ action: 'sync_verifs', items: state.verifications || [] });
@@ -9379,6 +9387,10 @@ function updateAuthUI() {
   const lblImportXlsx = document.getElementById('lbl-stok-import-xlsx');
   const inpImportXlsx = document.getElementById('input-stok-import-xlsx');
   const btnReset = document.getElementById('btn-reset-data');
+  const btnGasPull = document.getElementById('btn-gas-pull');
+  const btnGasPush = document.getElementById('btn-gas-push');
+  if (btnGasPull) btnGasPull.classList.toggle('hidden', !state.isAdmin);
+  if (btnGasPush) btnGasPush.classList.toggle('hidden', !state.isAdmin);
 
   if (state.isAdmin) {
     dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
