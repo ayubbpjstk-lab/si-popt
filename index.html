@@ -18354,7 +18354,11 @@ function initUI() {
   initNipLoginHandlers();
   initRekomStrategyHandlers();
   renderRekomStrategyUI();
-  showDashboardView();
+  if (state.poptNip || state.isAdmin) {
+    showDashboardView();
+  } else {
+    showLoginView();
+  }
   updateAuthUI();
   populateCommoditySelect();
   renderSymptomGroups();
